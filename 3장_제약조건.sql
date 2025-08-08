@@ -1,0 +1,84 @@
+
+-- 3장 제약조건 실습
+
+-- 실습 3-1 기본키 실습하기
+CREATE TABLE USER2(
+	UID 	VARCHAR(10) PRIMARY KEY,
+    NAME 	VARCHAR(10),
+    BIRTH 	CHAR(10),
+    addr 	VARCHAR(50)
+    );
+
+-- 실습 3-2 데이터 추가하기 
+INSERT INTO USER2 VALUE('A101', '김유신', '1999-09-19', '김해시');
+
+-- 실습 3-3 고유키 실습하기(중복된 값을 저장하지 않기 위해 UNIQUE를 사용, PK를 두 번 사용할 수 없음)
+CREATE TABLE USER3(
+	UID 	VARCHAR(10) PRIMARY KEY,
+    NAME 	VARCHAR(10),
+    BIRTH 	CHAR(10),
+    hp 		char(13) UNIQUE,
+    addr 	VARCHAR(50)
+    );   
+   
+-- 실습 3-4 데이터 추가하기
+INSERT INTO USER3 VALUES ('A101', '김유신', '1999-09-19', '010-1234-1001', '김해시');
+INSERT INTO USER3 VALUES ('A102', '김춘추', '1999-09-20', '010-1234-1002', '경주시');
+INSERT INTO USER3 VALUES ('A103', '장보고', '1998-01-20', NULL, '완도시');
+INSERT INTO USER3 VALUES ('A104', '강감찬', '1997-01-20', NULL, '서울시');
+SELECT * FROM USER3;
+
+-- 실습 3-5 외래키 실습하기
+ CREATE TABLE PARENT (
+	PID 	VARCHAR(10) PRIMARY KEY,
+    NAME 	VARCHAR(10),
+    BIRTH 	CHAR(10),
+    ADDR	varchar(100)
+    );
+    
+create TABLE CHILD (
+	CID 	VARCHAR(10) PRIMARY KEY,
+    NAME 	VARCHAR(10),
+    HP		CHAR(13) UNIQUE,
+    PARENT 	varchar(10),
+    foreign key (PARENT) references PARENT (PID) -- 존재하지 않는 PID 값 입력을 차단
+    );
+    
+-- 실습 3-6
+INSERT INTO PARENT VALUES ('P101', '홍길동', '1999-09-09', '부산시');
+INSERT INTO CHILD VALUES ('C101', '홍아들', '010-1234-2001', 'P101');
+INSERT INTO CHILD VALUES ('C102', '김아들', '010-1234-3001', 'P110');
+SELECT * FROM PARENT;
+SELECT * FROM CHILD;
+
+-- 실습 3-7
+create TABLE USER4(
+	UID 	VARCHAR(10) PRIMARY KEY,-- PK는 NOT NULL
+    NAME 	VARCHAR(10) NOT NULL, 	-- 반드시 입력 허용 
+    GENDER 	CHAR(1),				-- 모든 컬럼의 DEFAULT는 NULL 
+    AGE 	INT DEFAULT 1,
+    HP 		CHAR(13) unique,
+    ADDR 	VARCHAR(20)
+    );
+
+-- 실습 3-8
+INSERT INTO USER4 VALUES ('A101', '김유신', 'M', 23, '010-1234-0001', '김해시');
+INSERT INTO USER4 VALUES ('A102', '신사임당', 'F', 21, null, '강릉시');
+SELECT * FROM USER4;
+
+-- 실습 3-9 AUTO_INCREMENT(ORACLE -> IDENTITY)
+CREATE TABLE USER5(
+	SEQ 	INT PRIMARY KEY AUTO_INCREMENT,
+    NAME	VARCHAR(10) NOT NULL,
+    GENDER 	CHAR(1) CHECK (GENDER IN('M', 'F')),
+    AGE 	INT DEFAULT 1 CHECK(AGE>0 AND AGE<100),
+    ADDR 	VARCHAR(20)
+    );
+
+-- 실습 3-10
+INSERT INTO USER5 (NAME, GENDER, AGE, ADDR) VALUES ('김유신', 'M', 23, '김해시');
+INSERT INTO USER5 (NAME, GENDER, AGE, ADDR) VALUES ('신사임당', 'F', 21, '강릉시');
+DELETE FROM USER5 WHERE SEQ = 2;
+
+INSERT INTO USER5 (NAME, GENDER, AGE, ADDR) VALUES ('허난설헌', 'F', 21, '광주시');
+SELECT * FROM USER5;
